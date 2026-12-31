@@ -1,5 +1,10 @@
 # NixOS for HardKernel ODROID-M1S
 
+[![built with nix](https://img.shields.io/static/v1?logo=nixos&logoColor=white&label=&message=Built%20with%20Nix&color=41439a)](https://builtwithnix.org)
+[![CI](https://github.com/silentnyte/nix-odroid-m1s/actions/workflows/ci.yaml/badge.svg)](https://github.com/silentnyte/nix-odroid-m1s/actions/workflows/ci.yaml)
+[![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://renovatebot.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A lightweight, self-contained NixOS Flake that generates a bootable **installer** SD card image for the **HardKernel ODROID-M1S**. The installer uses **[disko](https://github.com/nix-community/disko)** to declaratively partition and format the internal eMMC (and optionally NVMe), then installs the target system via `nixos-install`.
 
 ---
