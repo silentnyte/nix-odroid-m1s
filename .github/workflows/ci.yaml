@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   NIX_CONFIG: |
@@ -27,23 +27,33 @@ jobs:
     name: Lint & Format Check
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: DeterminateSystems/determinate-nix-action@v3
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@d7938fe2aac02e4b32c5bbe01c7d508b2479ecdb # v3
       - name: Check Formatting (alejandra)
         run: nix fmt -- --check .
       - name: Check Dead Code (deadnix)
-        run: nix run nixpkgs#deadnix -- -f -L --exclude .git .
+        run: nix run --inputs-from . nixpkgs#deadnix -- -f -L --exclude .git .
       - name: Lint Anti-patterns (statix)
-        run: nix run nixpkgs#statix -- check --config ./statix.toml .
+        run: nix run --inputs-from . nixpkgs#statix -- check --config ./statix.toml .
+      - name: Secret & Age Key Scan
+        run: |
+          set -euo pipefail
+          nix run --inputs-from . nixpkgs#gitleaks -- dir . --no-banner --redact
+          if git grep -nE 'AGE-SECRET-KEY-1[0-9A-Z]{58}'; then
+            echo "::error::Raw Age private key detected."
+            exit 1
+          fi
 
   evaluate-targets:
     name: Evaluate ODROID-M1S Targets
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: DeterminateSystems/determinate-nix-action@v3
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/determinate-nix-action@d7938fe2aac02e4b32c5bbe01c7d508b2479ecdb # v3
       - name: Evaluate Targets Dry-Run
         run: |
           nix build .#packages.x86_64-linux.sdImage --dry-run

@@ -71,7 +71,7 @@
 
     # ── Package shortcuts ──────────────────────────────────────────────────────
     packages = forAllSystems (system: {
-      sdImage = self.nixosConfigurations.odroid-m1s-sdimage.config.system.build.sdImage;
+      inherit (self.nixosConfigurations.odroid-m1s-sdimage.config.system.build) sdImage;
       formatScriptTarget = self.nixosConfigurations.odroid-m1s-target.config.system.build.formatScript;
       mountScriptTarget = self.nixosConfigurations.odroid-m1s-target.config.system.build.mountScript;
       formatScriptMmc = self.nixosConfigurations.odroid-m1s-target-mmc.config.system.build.formatScript;
